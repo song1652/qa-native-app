@@ -4,6 +4,8 @@
 
 ## TC 스튜디오
 
+- TC 작성·재작성 시 [테스트 설계 기법 적용 기준](docs/guides/TC_DESIGN_RULES.md)을 읽고 요구사항에 해당하는 기법만 적용한다.
+
 - 현재 사용법과 화면: [`docs/guides/USER_GUIDE.html`](docs/guides/USER_GUIDE.html). 완료된 개발 계획·PRD·디자인 문서는 사용자 요청으로 정리했습니다.
 - TC 스튜디오는 웹 저장소(`/Users/junghoyoung/qa-native-fixed`, 기준 `f4e7a6b`)를 **참고만 해서 이 저장소에 이식**한다. 웹 저장소는 읽기 전용 — 수정·커밋·push·서버 재시작 금지.
 - 대시보드 `http://localhost:8767`의 TC 스튜디오 메뉴는 웹 원본과 같은 독립 화면 `/tc-studio`로 이동한다. 여기에서 엑셀 TC 가져오기, 기획 자료 기반 초안 생성, 검토, 엑셀·Markdown 내보내기를 수행한다. API는 `agents/dashboard/routes/tc_studio.py`, 데이터 처리는 `scripts/_tc_*.py`, 저장소는 `state/tc_library/`다.

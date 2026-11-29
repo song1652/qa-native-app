@@ -6,8 +6,11 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from _tc_model import PRIORITIES, format_steps, join_expected
+
+DESIGN_RULES = Path(__file__).resolve().parents[1] / "docs/guides/TC_DESIGN_RULES.md"
 
 CHUNK_CHARS = 12_000   # 호출 1번에 넣는 소스 글자 수 상한 (섹션 단위로 묶는다)
 
@@ -117,6 +120,8 @@ def build_prompt(*, chunk: list[dict], target: dict, profile: dict, examples: li
 - 소스에 없는 기능·문구를 지어내지 않는다. 근거가 없으면 케이스를 만들지 않는다.
 - 문서 또는 작성 규칙에 명시된 우선순위를 따른다. 우선순위 정보가 없으면 P2로 둔다.
 {platform_rule}
+
+{DESIGN_RULES.read_text(encoding="utf-8").strip()}
 
 ## 작성 규칙 (프로필: {profile['name']})
 {rules}

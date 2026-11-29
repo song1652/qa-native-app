@@ -171,6 +171,8 @@ Markdown 파일 이름은 그룹 매핑의 접두어로 매긴 TC ID(`tc_{ID}_{�
 <details>
 <summary>TC 스튜디오: 기획 정보로 초안 생성 준비</summary>
 
+초안 생성과 재작성에는 [테스트 설계 기법 적용 기준](docs/guides/TC_DESIGN_RULES.md)을 사용합니다. 요구사항에 필요한 기법을 선택하고 같은 조건과 결과는 한 건으로 묶습니다.
+
 기획 정보로 초안을 만들려면 대시보드를 실행하는 계정에서 Claude Code CLI(`claude`)가 설치·로그인되어 있어야 합니다. 대시보드는 `claude -p`를 별도 프로세스로 호출하며 LLM SDK를 쓰지 않습니다.
 
 ```bash
