@@ -4,6 +4,8 @@
 
 ## TC 스튜디오
 
+- 승인된 TC의 테스트 코드를 작성·완성하거나 힐링하기 전에 [Android/iOS Appium 구현·힐링 스킬](.claude/skills/app-tc-implementation/SKILL.md)과 해당 원본 TC를 읽고 적용한다.
+
 - TC 작성·재작성 시 [테스트 설계 기법 적용 기준](docs/guides/TC_DESIGN_RULES.md)을 읽고 요구사항에 해당하는 기법만 적용한다.
 
 - 현재 사용법과 화면: [`docs/guides/USER_GUIDE.html`](docs/guides/USER_GUIDE.html). 완료된 개발 계획·PRD·디자인 문서는 사용자 요청으로 정리했습니다.
