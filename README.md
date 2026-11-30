@@ -388,6 +388,8 @@ DOM을 모르는 상태에서 locator를 추측해 코드를 확정하지 않습
 
 ## Jira 실패 보고
 
+보고서 양식과 실행 환경·증거 기재 기준은 [Jira 이슈 작성 지침](docs/guides/JIRA_REPORTING_GUIDE.md)을 참고하세요.
+
 대시보드 전체 파이프라인이 Locator 오류로 허용된 자동 복구·후속 실행을 최대 3회 진행한 뒤에도 실패하면 `scripts/jira_reporter.py`가 이 제품의 `config/jira_config.json`을 사용해 Jira Bug를 생성합니다. 실패 스크린샷과 최종 실패 영상도 자동 첨부합니다. Jira 설정이 비활성화되었거나 토큰이 없으면 Jira만 건너뛰고 테스트 결과는 유지합니다. 환경·검증 오류나 복구 검증 실패로 더 일찍 중단한 작업은 이 자동 보고 경로에 도달하지 않을 수 있습니다.
 
 ```bash

@@ -5,6 +5,7 @@
 ## 사용 가이드
 
 - [QA Control Center 사용자 가이드](guides/USER_GUIDE.html): 기존 가이드를 확장한 상세 사용법. 시작 경로, 엑셀 매핑·초안 검토·내보내기, 화면 캡처 작성, 오류별 재시도·알림·증거 분석, 리포트·기록, 기기 설정과 오류 해결을 설명합니다.
+- [Jira 이슈 작성 지침](guides/JIRA_REPORTING_GUIDE.md)
 - [온보딩](../ONBOARDING.md): 설치·환경 준비·첫 실행 절차
 
 ## 현재 화면과 주소
