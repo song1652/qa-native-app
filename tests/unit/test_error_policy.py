@@ -14,6 +14,7 @@ def policy():
     ('ConnectionResetError: peer reset connection', 'transport'),
     ('NoSuchElementException: cannot locate element', 'locator'),
     ('AssertionError: expected NoSuchElementException', 'assertion'),
+    ('PopupBlockedError: NoSuchElementException', 'popup_blocked'),
     ('SyntaxError: invalid syntax', 'configuration'),
     ('unrecognized error containing secret token', 'unknown'),
 ])

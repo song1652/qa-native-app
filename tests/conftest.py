@@ -11,6 +11,8 @@ if str(ROOT) not in sys.path:
     # importable, while generated artifacts intentionally reuse scripts/*.
     sys.path.insert(0, str(ROOT))
 
+from scripts.smart_finder_reporting import pytest_runtest_call  # noqa: F401
+
 # 관측 헬퍼 import (기기 없어도 안전하게 로드)
 try:
     import tests._observability as _obs  # type: ignore[import]

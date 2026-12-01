@@ -10,6 +10,7 @@ import os
 import subprocess
 from pathlib import Path
 
+from scripts.popup_runtime import ActionTarget
 from appium import webdriver
 from appium.options.ios.xcuitest.base import XCUITestOptions
 from appium.webdriver.common.appiumby import AppiumBy
@@ -102,7 +103,10 @@ class Test01설정홈에서일반화면진입시정보항목표시:
     def test_설정_홈에서_일반_화면_진입_시_정보_항목_표시(self):
         """일반 화면 상단에 '일반' 제목이 표시되고 '정보' 항목이 보인다. 일반 정보"""
         # 설정 홈에서 '일반' 항목을 누른다
-        self.driver.find_element(AppiumBy.ACCESSIBILITY_ID, '일반').click()
+        ActionTarget(
+            self.driver, self.driver.find_element, AppiumBy.ACCESSIBILITY_ID,
+            '일반',
+        ).click()
 
         # 기대결과 검증
         assert_el = self.driver.find_element(AppiumBy.ACCESSIBILITY_ID, '일반')

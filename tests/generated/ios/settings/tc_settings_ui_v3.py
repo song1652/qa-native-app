@@ -5,6 +5,7 @@ tc_ios_settings_ui_v3.py — Ios | iOS Settings UI 검증 v3
 import json, subprocess, shutil, os
 import time as _time
 from pathlib import Path
+from scripts.popup_runtime import ActionTarget
 from appium import webdriver
 from appium.options.ios.xcuitest.base import XCUITestOptions
 from appium.webdriver.common.appiumby import AppiumBy
@@ -51,23 +52,22 @@ class TestTcIosSettingsUiV3:
         }
         return find_with_wait(self.driver, by_map.get(strategy, AppiumBy.XPATH), value)
 
-    def _ios_find_and_tap(self, label):
+    def _ios_find(self, by, label):
         """iOS: 요소가 화면 밖에 있으면 mobile:scroll로 자동 스크롤 후 탭."""
         from selenium.common.exceptions import NoSuchElementException
         try:
-            el = self.driver.find_element(AppiumBy.ACCESSIBILITY_ID, label)
-            el.click()
+            return self.driver.find_element(by, label)
         except NoSuchElementException:
             # 화면 밖 → mobile:scroll로 요소까지 스크롤
             self.driver.execute_script('mobile: scroll',
                 {'direction': 'down', 'predicateString': f'label == "{label}"'})
             _time.sleep(0.5)
-            self.driver.find_element(AppiumBy.ACCESSIBILITY_ID, label).click()
+            return self.driver.find_element(by, label)
 
     def test_tc_ios_settings_ui_v3(self):
         """단계별 동작 및 검증"""
         # Step 1: '스크린 타임' 탭 (화면 밖이면 mobile:scroll 자동 스크롤)
-        self._ios_find_and_tap('스크린 타임')
+        ActionTarget(self.driver, self._ios_find, AppiumBy.ACCESSIBILITY_ID, '스크린 타임').click()
         _time.sleep(1.5)  # 화면 전환 대기
         # Step 2: '스크린 타임' 화면 진입 확인
         _found_text = False

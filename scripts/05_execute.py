@@ -24,6 +24,7 @@ STATE_DIR = ROOT / "state"
 if str(Path(__file__).parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).parent))
 from run_results import execution_result_path, read_execution_result, write_execution_result
+from smart_finder_reporting import reported_count
 from error_policy import classify_error, recovery_for_result
 
 
@@ -313,10 +314,14 @@ def parse_json_report(json_path: Path) -> dict:
                 "summary": {"total": 0, "passed": 0, "failed": 0}}
 
     seen_files: dict = {}
+    finder_counts = {}
     recovered_passes = 0
 
     for test in data.get("tests", []):
         nodeid = test.get("nodeid", "")
+        count = reported_count(test)
+        if count is not None:
+            finder_counts[nodeid] = count
         outcome = test.get("outcome", "")
         # pytest-json-report retains "rerun" at test level even after a retry
         # passes. Its stage records describe the final attempt instead.
@@ -348,13 +353,12 @@ def parse_json_report(json_path: Path) -> dict:
                                        if line.strip().startswith("E ") or line.strip() == "E"), "")
                     crash_message = error_line or (longrepr.splitlines()[-1] if longrepr else "Unknown error")
                 error_type = re.search(r"\b([A-Za-z_][A-Za-z0-9_]*(?:Error|Exception))\b", crash_message)
-                errors.append({"file": filepath, "test": test_name, "error": crash_message,
+                errors.append({"file": filepath, "test": test_name, "nodeid": nodeid, "error": crash_message,
                                "phase": phase, "error_type": error_type.group(1) if error_type else ""})
             seen_files[filepath] = False
         elif outcome == "passed":
-            if filepath not in seen_files:
-                seen_files[filepath] = True
-                passed.append(f"{filepath}::{test_name}" if test_name else filepath)
+            seen_files.setdefault(filepath, True)
+            passed.append(nodeid)
 
     for collector in data.get("collectors", []):
         if collector.get("outcome") == "failed":
@@ -370,6 +374,7 @@ def parse_json_report(json_path: Path) -> dict:
         passed_count += recovered_passes
 
     return {
+        "smart_finder_counts": finder_counts,
         "errors": errors,
         "passed": passed,
         "summary": {"total": total, "passed": passed_count, "failed": failed_count},
@@ -412,12 +417,20 @@ def parse_junit_xml(xml_path: Path) -> dict:
 
     seen_files: dict = {}  # filepath -> bool (True = all passed so far)
 
+    finder_counts = {}
     for testsuite in testsuites:
         for testcase in testsuite.findall("testcase"):
             classname = testcase.get("classname", "")
             name = testcase.get("name", "")
-            filepath = _classname_to_filepath(classname) if classname else ""
-
+            parts = classname.split(".")
+            module_end = next((i + 1 for i in reversed(range(len(parts)))
+                               if parts[i].startswith(("tc_", "test_"))), len(parts))
+            filepath = testcase.get("file") or _classname_to_filepath(".".join(parts[:module_end]))
+            nodeid = "::".join([filepath, *parts[module_end:], name])
+            for prop in testcase.findall("./properties/property[@name='smart_finder_count']"):
+                value = prop.get("value", "")
+                if value.isascii() and value.isdecimal():
+                    finder_counts[nodeid] = int(value)
             failure = testcase.find("failure")
             error_el = testcase.find("error")
 
@@ -425,14 +438,14 @@ def parse_junit_xml(xml_path: Path) -> dict:
                 msg_el = failure if failure is not None else error_el
                 msg = (msg_el.get("message") or msg_el.text or "").strip()
                 first_line = msg.splitlines()[0] if msg else "Unknown error"
-                errors.append({"file": filepath, "test": name, "error": first_line,
+                errors.append({"file": filepath, "test": name, "nodeid": nodeid, "error": first_line,
                                "phase": "call" if failure is not None else "",
                                "error_type": msg_el.get("type", "")})
-                seen_files[filepath] = False
+                seen_files[nodeid] = False
             else:
                 # Only mark as passed if no prior failure for this file
-                if filepath not in seen_files:
-                    seen_files[filepath] = True
+                if nodeid not in seen_files:
+                    seen_files[nodeid] = True
 
     for filepath, all_passed in seen_files.items():
         if all_passed:
@@ -443,6 +456,7 @@ def parse_junit_xml(xml_path: Path) -> dict:
     passed_count = total - failed_count
 
     return {
+        "smart_finder_counts": finder_counts,
         "errors": errors,
         "passed": passed,
         "summary": {"total": total, "passed": passed_count, "failed": failed_count},
@@ -636,6 +650,7 @@ def _execute(args, run_id, report_stamp, outcome):
         "exit_code": result.returncode,
         "errors": report_data["errors"],
         "passed": report_data["passed"],
+        "smart_finder_counts": report_data.get("smart_finder_counts", {}),
         "summary": report_data["summary"],
     }
 

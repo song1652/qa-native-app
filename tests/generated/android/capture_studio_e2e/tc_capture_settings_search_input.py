@@ -5,6 +5,7 @@ tc_capture_settings_search_input.py — Android | 설정 검색창 텍스트 입
 import json, subprocess, shutil, os
 import time as _time
 from pathlib import Path
+from scripts.popup_runtime import ActionTarget
 from appium import webdriver
 from appium.options.android.uiautomator2.base import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy
@@ -62,12 +63,18 @@ class TestTcCaptureSettingsSearchInput:
     def test_tc_capture_settings_search_input(self):
         """단계별 동작 및 검증"""
         # Step 1: search_action_bar
-        self._el('AppiumBy.ID', 'com.android.settings:id/search_action_bar').click()
+        ActionTarget(
+            self.driver, self._el, 'AppiumBy.ID',
+            'com.android.settings:id/search_action_bar',
+        ).click()
         _time.sleep(1.5)  # 화면 전환 대기
         # Step 2: 2초 대기
         import time; time.sleep(2.0)
         # Step 3: open_search_view_edit_text
-        el = self._el('AppiumBy.ID', 'com.google.android.settings.intelligence:id/open_search_view_edit_text')
+        el = ActionTarget(
+            self.driver, self._el, 'AppiumBy.ID',
+            'com.google.android.settings.intelligence:id/open_search_view_edit_text',
+        )
         el.clear()
         el.send_keys('Bluetooth')
         # Step 4: 2초 대기

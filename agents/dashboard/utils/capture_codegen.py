@@ -70,6 +70,7 @@ def generate_test_from_actions(
         ),
         f"from appium.webdriver.common.appiumby import AppiumBy",
         f"from selenium.webdriver.support.ui import WebDriverWait",
+        "from scripts.popup_runtime import ActionTarget",
         f"",
         f"CAPTURE_TEMPLATE_VERSION = 2",
         f'CONFIG_DIR = (Path(__file__).resolve().parent / "{parents.rstrip("/")}" / "config").resolve()',
@@ -206,6 +207,9 @@ def generate_test_from_actions(
         f"        if hasattr(self, 'driver') and self.driver:",
         f"            self.driver.quit()",
         f"",
+        "    def _action(self, strategy, value):",
+        "        return ActionTarget(self.driver, self._el, strategy, value)",
+        "",
         f"    def _el(self, strategy, value):",
         f"        by_map = {{",
         f"            'id': AppiumBy.ID, 'xpath': AppiumBy.XPATH,",
@@ -220,16 +224,16 @@ def generate_test_from_actions(
         f"",
         *(
             [
-                f"    def _ios_tap(self, label):",
-                f"        \"\"\"iOS: 화면 밖 요소는 mobile:scroll로 자동 스크롤 후 탭.\"\"\"",
+                f"    def _ios_find(self, by, label):",
+                f"        \"\"\"iOS: 화면 밖 요소는 mobile:scroll로 이동한 뒤 조회.\"\"\"",
                 f"        from selenium.common.exceptions import NoSuchElementException",
                 f"        try:",
-                f"            self.driver.find_element(AppiumBy.ACCESSIBILITY_ID, label).click()",
+                f"            return self.driver.find_element(by, label)",
                 f"        except NoSuchElementException:",
                 f"            self.driver.execute_script('mobile: scroll',",
                 f"                {{'direction': 'down', 'predicateString': f'label == \"{{label}}\"'}})",
                 f"            _time.sleep(0.5)",
-                f"            self.driver.find_element(AppiumBy.ACCESSIBILITY_ID, label).click()",
+                f"            return self.driver.find_element(by, label)",
                 f"",
             ]
             if platform == "ios"
@@ -271,16 +275,16 @@ def generate_test_from_actions(
                     f"        self.driver.execute_script({gesture!r}, "
                     f"{{'x': {int(device_x)}, 'y': {int(device_y)}}})"
                 )
-            # iOS + accessibility-id → _ios_tap() (화면 밖 자동 스크롤 지원)
+            # iOS accessibility-id 조회는 기존 화면 밖 스크롤을 유지한다.
             elif platform == "ios" and strategy.lower().strip() in ("accessibility-id", "accessibility id"):
-                lines.append(f"        self._ios_tap({value!r})")
+                lines.append(f"        ActionTarget(self.driver, self._ios_find, AppiumBy.ACCESSIBILITY_ID, {value!r}).click()")
             else:
-                lines.append(f"        self._el({_by(strategy)!r}, {value!r}).click()")
+                lines.append(f"        self._action({_by(strategy)!r}, {value!r}).click()")
             lines.append(f"        _time.sleep(1.5)  # 화면 전환 대기")
 
         elif atype == "input":
             input_val = act.get("input_value", act.get("assertion_value", ""))
-            lines.append(f"        el = self._el({_by(strategy)!r}, {value!r})")
+            lines.append(f"        el = self._action({_by(strategy)!r}, {value!r})")
             lines.append(f"        el.clear()")
             lines.append(f"        el.send_keys({input_val!r})")
 

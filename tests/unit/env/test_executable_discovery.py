@@ -17,13 +17,16 @@ def _executable(path: Path) -> Path:
     return path
 
 
-def test_finds_appium_in_nvm_when_path_lookup_is_empty(tmp_path):
+def test_finds_appium_in_nvm_when_only_nvm_install_exists(tmp_path, monkeypatch):
     appium = _executable(
         tmp_path / ".nvm" / "versions" / "node" / "v24.13.0" / "bin" / "appium"
     )
-    finder = getattr(shared, "_find_appium_bin", lambda **_kwargs: "")
+    is_executable = shared._is_executable
+    monkeypatch.setattr(shared, "_is_executable", lambda path: (
+        Path(path).is_relative_to(tmp_path) and is_executable(path)
+    ))
 
-    result = finder(home=tmp_path, environ={}, path_lookup=lambda _name: None)
+    result = shared._find_appium_bin(home=tmp_path, environ={}, path_lookup=lambda _name: None)
 
     assert result == str(appium)
 

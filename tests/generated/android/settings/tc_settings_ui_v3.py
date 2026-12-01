@@ -5,6 +5,7 @@ tc_android_settings_ui_v3.py — Android | Android Settings UI 검증 v3
 import json, subprocess, shutil, os
 import time as _time
 from pathlib import Path
+from scripts.popup_runtime import ActionTarget
 from appium import webdriver
 from appium.options.android.uiautomator2.base import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy
@@ -61,5 +62,8 @@ class TestTcAndroidSettingsUiV3:
                           _sz['width']//2, int(_sz['height']*0.3), 400)
         _time.sleep(0.8)  # 스크롤 완료 대기
         # Step 2: title
-        self._el('AppiumBy.XPATH', "//*[@text='Display & touch']").click()
+        ActionTarget(
+            self.driver, self._el, 'AppiumBy.XPATH',
+            "//*[@text='Display & touch']",
+        ).click()
         _time.sleep(1.5)  # 화면 전환 대기

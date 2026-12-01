@@ -110,6 +110,15 @@ def env_page(page, env_live_server):
     return page
 
 
+def test_ios_boot_timeout_clears_on_recovery(env_page):
+    error = env_page.locator("#env-ios-error")
+    timeout = "iOS 시뮬레이터 부팅 시간이 120초를 초과했습니다."
+    env_page.evaluate("message => updateIosCard({status:'error', error_msg:message})", timeout)
+    expect(error).to_have_text(timeout)
+    env_page.evaluate("updateIosCard({status:'running'})")
+    expect(error).to_be_hidden()
+
+
 def test_android_list_has_mockup_row_actions_and_targeted_start(env_page):
     captured = {}
 

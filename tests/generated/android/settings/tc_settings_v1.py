@@ -5,6 +5,7 @@ tc_android_settings_v1.py — Android | Android Settings 기본 검증
 import json, subprocess, shutil, os
 import time as _time
 from pathlib import Path
+from scripts.popup_runtime import ActionTarget
 from appium import webdriver
 from appium.options.android.uiautomator2.base import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy
@@ -56,7 +57,10 @@ class TestTcAndroidSettingsV1:
     def test_tc_android_settings_v1(self):
         """단계별 동작 및 검증"""
         # Step 1: 'Network & internet' 탭
-        self._el('AppiumBy.XPATH', "//*[@text='Network & internet']").click()
+        ActionTarget(
+            self.driver, self._el, 'AppiumBy.XPATH',
+            "//*[@text='Network & internet']",
+        ).click()
         _time.sleep(1.5)  # 화면 전환 대기
         # Step 2: 'Network & internet' 화면 진입 확인
         _found_text = False
@@ -99,7 +103,10 @@ class TestTcAndroidSettingsV1:
                           _sz['width']//2, int(_sz['height']*0.3), 400)
         _time.sleep(0.8)  # 스크롤 완료 대기
         # Step 6: 'Display & touch' 탭
-        self._el('AppiumBy.XPATH', "//*[@text='Display & touch']").click()
+        ActionTarget(
+            self.driver, self._el, 'AppiumBy.XPATH',
+            "//*[@text='Display & touch']",
+        ).click()
         _time.sleep(1.5)  # 화면 전환 대기
         # Step 7: 'Display & touch' 화면 진입 확인
         _found_text = False

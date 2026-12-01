@@ -205,3 +205,30 @@ def test_generated_driver_runtime_override_survives_pytest_hook(monkeypatch, tmp
     caps = namespace["_build_driver"]()
     assert caps["udid"] == "emulator-5560"
     assert "avd" not in caps
+
+
+@pytest.mark.parametrize("check", ["element_present", "element_absent"])
+def test_popup_assertion_uses_original_observation(tmp_path, check):
+    from unittest.mock import Mock
+    from selenium.common.exceptions import NoSuchElementException
+
+    result = generate_test_from_actions({
+        "tc_id": "tc_observe", "platform": "android", "app_pkg": "fixture",
+        "app_activity": ".Main", "actions": [
+            {"type": "assertion", "assertion_type": check,
+             "locator_strategy": "id", "locator_value": "fixture:id/popup"},
+        ],
+    }, {}, tmp_path)
+    namespace = {"__file__": str(tmp_path / result["file"])}
+    exec(compile(result["code"], result["file"], "exec"), namespace)
+    case = next(obj for name, obj in namespace.items() if name.startswith("Test"))()
+    case._el = Mock()
+    case._action = Mock(side_effect=AssertionError("unexpected popup dismissal"))
+    if check == "element_present":
+        case._el.side_effect = NoSuchElementException()
+        expected_error = NoSuchElementException
+    else:
+        expected_error = AssertionError
+    with pytest.raises(expected_error):
+        case.test_tc_observe()
+    case._action.assert_not_called()

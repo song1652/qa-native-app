@@ -11,6 +11,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from scripts.popup_runtime import ActionTarget
 from appium import webdriver
 from appium.options.android.uiautomator2.base import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy
@@ -129,7 +130,10 @@ class Test01설정홈에서위치화면진입시제목과항목표시:
             'new UiScrollable(new UiSelector().scrollable(true))'
             '.scrollIntoView(new UiSelector().text(\"위치\"))'
         )
-        self.driver.find_element(AppiumBy.ANDROID_UIAUTOMATOR, target).click()
+        ActionTarget(
+            self.driver, self.driver.find_element, AppiumBy.ANDROID_UIAUTOMATOR,
+            target,
+        ).click()
 
         # 기대결과 검증
         assert_el = self.driver.find_element(

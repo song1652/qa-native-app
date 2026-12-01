@@ -7,6 +7,7 @@ _COPY = {
     'device_unavailable': ('선택한 기기 연결 확인', '선택한 기기의 연결과 잠금 상태를 확인하세요. 다른 기기로 자동 전환하지 않습니다.', 'check_environment'),
     'session_lost': ('세션 연결 끊김', '기기와 Appium 상태를 확인하고 Capture를 사용 중이면 세션을 다시 연결하세요.', 'reconnect_capture'),
     'transport': ('통신 연결 오류', '기기와 Appium 연결을 확인하세요. 완료 여부가 불분명한 앱 동작은 자동 반복하지 않습니다.', 'check_environment'),
+    'popup_blocked': ('팝업으로 실행 차단', '실패 스텝의 팝업과 원래 대상을 확인하세요.', 'inspect_log'),
     'locator': ('요소 확인 필요', '선택한 화면의 요소와 Locator를 검토하세요.', 'review_locator'),
     'assertion': ('검증 결과 불일치', '실제 앱 결과와 테스트의 기대값을 비교하세요.', 'review_assertion'),
     'configuration': ('실행 설정 확인', '테스트 파일, 실행 옵션과 선택한 기기 설정을 확인하세요.', 'review_configuration'),
@@ -27,6 +28,8 @@ def classify_error(error, status=None):
         category = 'timeout'
     elif status in ('interrupted', 'cancelled'):
         category = 'interrupted'
+    elif 'popupblockederror' in text:
+        category = 'popup_blocked'
     elif 'assertionerror' in text or re.match(r'^\s*assert\s', text):
         category = 'assertion'
     elif any(token in text for token in ('collectionerror', 'syntaxerror', 'importerror', 'modulenotfounderror', 'filenotfounderror',

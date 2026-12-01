@@ -11,6 +11,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from scripts.popup_runtime import ActionTarget
 from appium import webdriver
 from appium.options.android.uiautomator2.base import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy
@@ -154,10 +155,13 @@ class Test03검색취소시설정첫화면복귀:
     def test_검색_취소_시_설정_첫_화면_복귀(self):
         """홈 화면 제목(settings_homepage_title)이 표시된다."""
         # 설정 첫 화면에서 검색창(settings_search_bar)을 탭한다
-        self._find(AppiumBy.ID, SEL_SETTINGS_SEARCH_BAR).click()
+        ActionTarget(self.driver, self._find, AppiumBy.ID, SEL_SETTINGS_SEARCH_BAR).click()
 
         # 검색 화면에서 뒤로 버튼(settings_back_button)을 누른다
-        self._find(AppiumBy.ACCESSIBILITY_ID, SEL_SETTINGS_BACK_BUTTON).click()
+        ActionTarget(
+            self.driver, self._find, AppiumBy.ACCESSIBILITY_ID,
+            SEL_SETTINGS_BACK_BUTTON,
+        ).click()
 
         # 기대결과 검증
         assert_el = self._find(AppiumBy.ID, SEL_SETTINGS_HOMEPAGE_TITLE)

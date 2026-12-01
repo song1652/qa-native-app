@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "popup_rules": [],
   "targets": {
     "settings_search_bar": {
       "android": {"strategy": "ID", "value": "com.android.settings:id/search_action_bar"}

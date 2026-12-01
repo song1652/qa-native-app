@@ -178,6 +178,7 @@ def parse_pipeline_to_groups(pipeline_state: dict) -> list:
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
     execute_results = pipeline_state.get("execute_results", {})
+    finder_counts = execute_results.get("smart_finder_counts", {})
     errors: list = execute_results.get("errors", [])
     passed_files: list = execute_results.get("passed", [])
 
@@ -202,6 +203,7 @@ def parse_pipeline_to_groups(pipeline_state: dict) -> list:
         g["cases"].append({
             "file": filepath,
             "title": tc_meta["title"],
+            "smart_finder_count": finder_counts.get(entry.get("nodeid")),
             "test": test_name,
             "outcome": "failed",
             "error": entry.get("error", ""),
@@ -213,7 +215,8 @@ def parse_pipeline_to_groups(pipeline_state: dict) -> list:
             "expected": tc_meta["expected"],
         })
 
-    for filepath in passed_files:
+    for nodeid in passed_files:
+        filepath, _, test_name = nodeid.partition("::")
         screen = _extract_screen(filepath)
         g = _get_group(screen)
         g["passed"] += 1
@@ -221,7 +224,8 @@ def parse_pipeline_to_groups(pipeline_state: dict) -> list:
         g["cases"].append({
             "file": filepath,
             "title": tc_meta["title"],
-            "test": "",
+            "test": test_name,
+            "smart_finder_count": finder_counts.get(nodeid),
             "outcome": "passed",
             "error": "",
             "precondition": tc_meta["precondition"],
@@ -246,6 +250,7 @@ def parse_pipeline_to_groups(pipeline_state: dict) -> list:
                     "title": case.get("title", case["file"]),
                     "precondition": case.get("precondition", []),
                     "steps": case.get("steps", []),
+                    "smart_finder_count": case.get("smart_finder_count"),
                     "expected": case.get("expected", ""),
                     "error": case.get("error", ""),
                     "screenshot_url": case.get("screenshot_url", ""),
@@ -366,6 +371,10 @@ def case_row(case: dict, uid: str, outcome) -> str:
     status_cls = _cls_map.get(outcome, "fail")
     badge_txt = _txt_map.get(outcome, "실패")
 
+    count = case.get("smart_finder_count")
+    measured = type(count) is int and count >= 0
+    finder_badge = '<span class="finder-badge">스마트파인더 개입</span>' if measured and count else ""
+    finder_text = f"개입 {count}회" if measured and count else ("미개입" if measured else "기록 없음")
     title = case.get("title", "untitled")
     precondition = case.get("precondition", [])
     steps = case.get("steps", [])
@@ -400,6 +409,7 @@ def case_row(case: dict, uid: str, outcome) -> str:
         f'    <span class="case-dot {status_cls}"></span>'
         f'    <span class="case-title">{_esc(title)}</span>'
         f'    <span class="case-right">'
+        f'      {finder_badge}'
         f'      <span class="case-status-txt {status_cls}">{badge_txt}</span>'
         f'      <span class="chevron" id="chv_{uid}">&#8250;</span>'
         f'    </span>'
@@ -408,6 +418,10 @@ def case_row(case: dict, uid: str, outcome) -> str:
         f'    <div class="detail-row">'
         f'      <span class="detail-label">사전 조건</span>'
         f'      <span class="detail-val">{pre_content}</span>'
+        f'    </div>'
+        f'    <div class="detail-row">'
+        f'      <span class="detail-label">스마트파인더</span>'
+        f'      <span class="detail-val">{finder_text}</span>'
         f'    </div>'
         f'    <div class="detail-row">'
         f'      <span class="detail-label">단계</span>'
@@ -494,7 +508,8 @@ button,a{font:inherit}button{cursor:pointer;white-space:nowrap}button:focus-visi
 .group-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;min-width:0}
 .group-header,.group-title-wrap,.group-right{display:flex;align-items:center;gap:10px}.group-header{padding:14px 16px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--border)}.group-title-wrap{border:0;background:transparent;color:inherit;text-align:left;white-space:normal;min-width:0;flex:1;flex-wrap:wrap}.group-title{font:600 14px var(--font-mono);overflow-wrap:anywhere}.group-sub{font-size:13px;color:var(--text-2);white-space:nowrap}.group-chevron,.chevron{display:inline-block;color:var(--text-3)}.group-chevron.open,.chevron.open{transform:rotate(90deg)}
 .filter-bar{display:flex;gap:0;padding:12px 16px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border)}.fbtn{min-height:32px;padding:0 12px;background:var(--surface);color:var(--text-2);border:1px solid var(--border);border-radius:0}.fbtn:first-child{border-radius:6px 0 0 6px}.fbtn.active{background:var(--text);color:var(--on-accent);border-color:var(--text)}.pager{margin-left:auto;font:12px var(--font-mono)}.pager button{padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
-.case-item{border-top:1px solid var(--border)}.case-header{width:100%;border:0;background:transparent;color:inherit;text-align:left;white-space:normal;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.case-header:focus-visible{outline-offset:-3px}.case-item:hover>.case-header{background:var(--surface-sub)}.case-title{min-width:0;flex:1;font-weight:500;overflow-wrap:anywhere}.case-right{display:flex;gap:10px;align-items:center}.chevron{font-size:20px}
+.case-item{border-top:1px solid var(--border)}.case-header{width:100%;border:0;background:transparent;color:inherit;text-align:left;white-space:normal;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.case-header:focus-visible{outline-offset:-3px}.case-item:hover>.case-header{background:var(--surface-sub)}.case-title{min-width:0;flex:1;font-weight:500;overflow-wrap:anywhere}.finder-badge{font-size:12px;color:#315a87;background:#edf4fb;border-radius:4px;padding:2px 6px;white-space:nowrap}
+.case-right{display:flex;gap:10px;align-items:center}.chevron{font-size:20px}
 .case-detail{display:none;padding:20px 16px 20px 40px;border-top:1px solid var(--border)}.case-columns{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}.case-columns:not(:has(.attempt-evidence,.artifact-panel)){grid-template-columns:1fr}.case-description{min-width:0;display:grid;align-content:start;gap:18px}
 .detail-row{display:flex;flex-direction:column;gap:6px}.detail-label{font-size:12px;color:var(--text-2)}.detail-val{font-size:14px;overflow-wrap:anywhere}.steps-list{padding-left:20px}.steps-list li{padding:2px 0}
 .error-summary{background:var(--fail-bg);border-radius:6px;padding:14px 16px;color:var(--fail)}.error-summary strong{overflow-wrap:anywhere;font-size:14px;font-weight:600}.error-summary details{margin-top:10px;color:var(--text-2);font-size:13px}.error-summary summary{cursor:pointer}.error-summary pre{margin-top:8px;padding:10px 12px;border-radius:6px;background:var(--surface);font:12px/1.7 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}

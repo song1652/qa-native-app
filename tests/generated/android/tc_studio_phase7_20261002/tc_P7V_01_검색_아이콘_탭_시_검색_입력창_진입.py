@@ -11,6 +11,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from scripts.popup_runtime import ActionTarget
 from appium import webdriver
 from appium.options.android.uiautomator2.base import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy
@@ -149,7 +150,7 @@ class Test01검색아이콘탭시검색입력창진입:
     def test_검색_아이콘_탭_시_검색_입력창_진입(self):
         """검색 입력창(settings_search_input)이 표시된다."""
         # 설정 첫 화면에서 검색창(settings_search_bar)을 탭한다
-        self._find(AppiumBy.ID, SEL_SETTINGS_SEARCH_BAR).click()
+        ActionTarget(self.driver, self._find, AppiumBy.ID, SEL_SETTINGS_SEARCH_BAR).click()
 
         # 기대결과 검증
         assert_el = self._find(AppiumBy.ID, SEL_SETTINGS_SEARCH_INPUT)

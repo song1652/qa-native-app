@@ -480,7 +480,10 @@ function updateIosCard(ios) {
   var badge = document.getElementById('env-ios-badge');
   if (badge) { badge.textContent = info.text.replace('● ', ''); badge.style.color = info.color; }
   if (status === 'error' && ios.error_msg) {
-    showEnvDeviceError('ios', ios.error_msg);
+    showEnvDeviceError('ios', ios.error_msg, 'runtime');
+  } else {
+    var error = document.getElementById('env-ios-error');
+    if (error && error.dataset.source === 'runtime') clearEnvDeviceError('ios');
   }
 
   _envConfiguredVirtual.ios = {};
@@ -531,9 +534,10 @@ function friendlyEnvDeviceError(code, fallback) {
   return messages[code] || fallback || '기기 요청을 처리하지 못했습니다.';
 }
 
-function showEnvDeviceError(platform, message) {
+function showEnvDeviceError(platform, message, source) {
   var error = document.getElementById('env-' + platform + '-error');
   if (!error) return;
+  error.dataset.source = source || 'action';
   error.textContent = message;
   error.style.display = 'block';
 }
@@ -541,6 +545,7 @@ function showEnvDeviceError(platform, message) {
 function clearEnvDeviceError(platform) {
   var error = document.getElementById('env-' + platform + '-error');
   if (!error) return;
+  delete error.dataset.source;
   error.textContent = '';
   error.style.display = 'none';
 }

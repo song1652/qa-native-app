@@ -11,6 +11,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from scripts.popup_runtime import ActionTarget
 from appium import webdriver
 from appium.options.android.uiautomator2.base import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy
@@ -149,10 +150,13 @@ class Test02검색어입력시관련설정목록노출:
     def test_검색어_입력_시_관련_설정_목록_노출(self):
         """검색 결과에 '위치' 항목이 표시된다."""
         # 설정 첫 화면에서 검색창(settings_search_bar)을 탭한다
-        self._find(AppiumBy.ID, SEL_SETTINGS_SEARCH_BAR).click()
+        ActionTarget(self.driver, self._find, AppiumBy.ID, SEL_SETTINGS_SEARCH_BAR).click()
 
         # 검색 입력창(settings_search_input)에 `위치`를 입력한다
-        self._find(AppiumBy.ID, SEL_SETTINGS_SEARCH_INPUT).send_keys('위치')
+        ActionTarget(
+            self.driver, self._find, AppiumBy.ID,
+            SEL_SETTINGS_SEARCH_INPUT,
+        ).send_keys('위치')
 
         # 기대결과 검증
         assert_el = self.driver.find_element(

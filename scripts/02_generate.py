@@ -325,7 +325,8 @@ from pathlib import Path
 from appium import webdriver
 from appium.options.android.uiautomator2.base import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy
-from scripts.hybrid_runtime import HybridSession"""
+from scripts.hybrid_runtime import HybridSession
+from scripts.popup_runtime import ActionTarget"""
 
 
 def _build_ios_imports() -> str:
@@ -338,7 +339,8 @@ from pathlib import Path
 from appium import webdriver
 from appium.options.ios.xcuitest.base import XCUITestOptions
 from appium.webdriver.common.appiumby import AppiumBy
-from scripts.hybrid_runtime import HybridSession"""
+from scripts.hybrid_runtime import HybridSession
+from scripts.popup_runtime import ActionTarget"""
 
 
 def _build_android_helpers(tc_number: str, tc_slug: str,
@@ -633,7 +635,7 @@ def _build_test_method(block: dict, tc_number: str, idx: int,
             if sel:
                 const = sel_const_map.get(sel, repr(sel))
                 by = _appiumby_for(sel, locator_specs)
-                lines.append(f"        self._find({by}, {const}).clear()")
+                lines.append(f"        self._action({by}, {const}).clear()")
             else:
                 lines.append("        # TODO: 입력 초기화 대상을 특정할 수 없음")
 
@@ -644,7 +646,7 @@ def _build_test_method(block: dict, tc_number: str, idx: int,
                 const = sel_const_map.get(sel, repr(sel))
                 by = _appiumby_for(sel, locator_specs)
                 lines.append(
-                    f"        self._find({by}, {const}).send_keys("
+                    f"        self._action({by}, {const}).send_keys("
                     f"{value_match.group(1)!r})"
                 )
             else:
@@ -656,7 +658,7 @@ def _build_test_method(block: dict, tc_number: str, idx: int,
                                      ["username"], "username_field")
             const = sel_const_map.get(sel, f'"{sel}"')
             lines.append(
-                f"        el = self._find({_appiumby_for(sel, locator_specs)}, {const})"
+                f"        el = self._action({_appiumby_for(sel, locator_specs)}, {const})"
             )
             lines.append("        el.clear()")
             lines.append("        el.send_keys(self._valid[\"username\"])")
@@ -666,7 +668,7 @@ def _build_test_method(block: dict, tc_number: str, idx: int,
                                      ["username"], "username_field")
             const = sel_const_map.get(sel, f'"{sel}"')
             lines.append(
-                f"        el = self._find({_appiumby_for(sel, locator_specs)}, {const})"
+                f"        el = self._action({_appiumby_for(sel, locator_specs)}, {const})"
             )
             lines.append("        el.clear()")
             lines.append("        el.send_keys(self._invalid[\"username\"])")
@@ -676,7 +678,7 @@ def _build_test_method(block: dict, tc_number: str, idx: int,
                                      ["password"], "password_field")
             const = sel_const_map.get(sel, f'"{sel}"')
             lines.append(
-                f"        el = self._find({_appiumby_for(sel, locator_specs)}, {const})"
+                f"        el = self._action({_appiumby_for(sel, locator_specs)}, {const})"
             )
             lines.append("        el.clear()")
             lines.append("        el.send_keys(self._valid[\"password\"])")
@@ -686,7 +688,7 @@ def _build_test_method(block: dict, tc_number: str, idx: int,
                                      ["password"], "password_field")
             const = sel_const_map.get(sel, f'"{sel}"')
             lines.append(
-                f"        el = self._find({_appiumby_for(sel, locator_specs)}, {const})"
+                f"        el = self._action({_appiumby_for(sel, locator_specs)}, {const})"
             )
             lines.append("        el.clear()")
             lines.append("        el.send_keys(self._invalid[\"password\"])")
@@ -697,7 +699,7 @@ def _build_test_method(block: dict, tc_number: str, idx: int,
             if sel:
                 const = sel_const_map.get(sel, f'"{sel}"')
                 by = _appiumby_for(sel, locator_specs)
-                lines.append(f"        self._find({by}, {const}).click()")
+                lines.append(f"        self._action({by}, {const}).click()")
             elif platform == "android" and (quoted := re.search(r"'([^']+)'", step_text)):
                 label = quoted.group(1)
                 lines.extend([
@@ -706,12 +708,12 @@ def _build_test_method(block: dict, tc_number: str, idx: int,
                     "            '.scrollIntoView(new UiSelector().text("
                     + json.dumps(label, ensure_ascii=False).replace('"', '\\"') + "))'",
                     "        )",
-                    "        self.driver.find_element("
+                    "        self._direct_action("
                     "AppiumBy.ANDROID_UIAUTOMATOR, target).click()",
                 ])
             elif platform == "ios" and (quoted := re.search(r"'([^']+)'", step_text)):
                 lines.append(
-                    "        self.driver.find_element(AppiumBy.ACCESSIBILITY_ID, "
+                    "        self._direct_action(AppiumBy.ACCESSIBILITY_ID, "
                     f"{quoted.group(1)!r}).click()"
                 )
             else:
@@ -719,7 +721,7 @@ def _build_test_method(block: dict, tc_number: str, idx: int,
                     "        # TODO: 셀렉터 힌트에서 탭 대상을 특정할 수 없음"
                 )
                 lines.append(
-                    "        self._find(AppiumBy.ACCESSIBILITY_ID, "
+                    "        self._action(AppiumBy.ACCESSIBILITY_ID, "
                     "\"{PLACEHOLDER}\").click()"
                 )
 
@@ -1065,6 +1067,10 @@ def generate_test_file(meta: dict, platform: str,
         f"\n"
         f"{teardown}"
         f"\n"
+        "    def _action(self, by, value):\n"
+        "        return ActionTarget(self.driver, self._find, by, value)\n\n"
+        "    def _direct_action(self, by, value):\n"
+        "        return ActionTarget(self.driver, self.driver.find_element, by, value)\n\n"
         "    def _find(self, by, value):\n"
         "        spec = LOCATOR_SURFACES.get(value, {})\n"
         "        return self.hybrid.find(\n"

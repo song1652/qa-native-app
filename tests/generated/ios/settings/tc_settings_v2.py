@@ -5,6 +5,7 @@ tc_ios_settings_v2.py — Ios | iOS Settings v2 — 카메라
 import json, subprocess, shutil, os
 import time as _time
 from pathlib import Path
+from scripts.popup_runtime import ActionTarget
 from appium import webdriver
 from appium.options.ios.xcuitest.base import XCUITestOptions
 from appium.webdriver.common.appiumby import AppiumBy
@@ -54,7 +55,7 @@ class TestTcIosSettingsV2:
     def test_tc_ios_settings_v2(self):
         """단계별 동작 및 검증"""
         # Step 1: '카메라' 탭
-        self._el('AppiumBy.ACCESSIBILITY_ID', '카메라').click()
+        ActionTarget(self.driver, self._el, 'AppiumBy.ACCESSIBILITY_ID', '카메라').click()
         _time.sleep(1.5)  # 화면 전환 대기
         # Step 2: '카메라' 화면 진입 확인
         _found_text = False
@@ -97,7 +98,7 @@ class TestTcIosSettingsV2:
                           _sz['width']//2, int(_sz['height']*0.3), 400)
         _time.sleep(0.8)  # 스크롤 완료 대기
         # Step 6: '스크린 타임' 탭
-        self._el('AppiumBy.ACCESSIBILITY_ID', '스크린 타임').click()
+        ActionTarget(self.driver, self._el, 'AppiumBy.ACCESSIBILITY_ID', '스크린 타임').click()
         _time.sleep(1.5)  # 화면 전환 대기
         # Step 7: '스크린 타임' 화면 진입 확인
         _found_text = False

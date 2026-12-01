@@ -27,7 +27,7 @@ def test_approved_studio_markdown_generates_runnable_ios_text_checks(tmp_path):
     source = generate.generate_test_file(meta, "ios", strict_locators=True)
 
     assert 'caps["bundleId"] = "com.apple.Preferences"' in source
-    assert "find_element(AppiumBy.ACCESSIBILITY_ID, 'General').click()" in source
+    assert "self._direct_action(AppiumBy.ACCESSIBILITY_ID, 'General').click()" in source
     assert "'About'" in source
     assert "{PLACEHOLDER}" not in source
     compile(source, "generated_general.py", "exec")
